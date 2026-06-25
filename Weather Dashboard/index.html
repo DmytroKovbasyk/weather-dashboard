@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Weather Dashboard — Актуальная погода, прогноз на 5 дней, качество воздуха и многое другое.">
+  <meta name="theme-color" content="#0f172a">
+
+  <title>WeatherDash — Погодный дашборд</title>
+
+  <!-- Open Graph (for portfolio/social sharing) -->
+  <meta property="og:title" content="WeatherDash">
+  <meta property="og:description" content="Современный погодный дашборд с геолокацией и 5-дневным прогнозом">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts (preconnect for speed) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">|
+
+  <!-- Favicon (inline SVG emoji trick) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛅</text></svg>">
+</head>
+
+<body>
+  <!-- ════════════════ LOADER ════════════════ -->
+  <div id="loader" style="display:none" aria-live="polite" aria-label="Загрузка...">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ════════════════ APP WRAPPER ════════════════ -->
+  <div class="app-wrapper">
+
+    <!-- ── HEADER ──────────────────────────────── -->
+    <header class="header" role="banner">
+
+      <!-- Logo -->
+      <div class="logo" aria-label="WeatherDash">
+        <span class="logo-icon" aria-hidden="true">⛅</span>
+        <span class="logo-text">WeatherDash</span>
+      </div>
+
+      <!-- Search -->
+      <div id="search-wrapper" role="search" aria-label="Поиск города">
+        <input
+          id="search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Поиск города…"
+          aria-label="Введите название города"
+          aria-autocomplete="list"
+          aria-controls="autocomplete"
+        >
+        <button id="search-btn" class="btn btn-primary" aria-label="Найти">
+          🔍 Найти
+        </button>
+      </div>
+
+      <!-- Controls -->
+      <div class="header-controls">
+
+        <!-- Geolocation -->
+        <button id="geo-btn" class="btn btn-icon" title="Определить местоположение" aria-label="Определить местоположение">
+          📍
+        </button>
+
+        <!-- Favorites -->
+        <button id="show-favorites" class="btn btn-icon" title="Избранные города" aria-label="Избранные города" aria-haspopup="true">
+          ⭐
+        </button>
+
+        <!-- History -->
+        <button id="show-history" class="btn btn-icon" title="История поиска" aria-label="История поиска" aria-haspopup="true">
+          🕐
+        </button>
+
+        <!-- Units -->
+        <div class="unit-toggle" role="group" aria-label="Единицы температуры">
+          <button class="unit-btn" data-unit="metric"   aria-pressed="true">°C</button>
+          <button class="unit-btn" data-unit="imperial" aria-pressed="false">°F</button>
+        </div>
+
+        <!-- Theme -->
+        <button id="theme-toggle" class="btn btn-icon" title="Переключить тему" aria-label="Переключить тему">
+          ☀️
+        </button>
+
+      </div>
+    </header>
+
+    <!-- ── MAIN CONTENT ─────────────────────────── -->
+    <main class="content" role="main">
+
+      <!-- Welcome screen (shown when no data) -->
+      <section id="welcome" aria-label="Приветствие">
+        <div class="welcome-emoji" aria-hidden="true">🌤</div>
+        <h2 class="welcome-title">Узнайте погоду</h2>
+        <p class="welcome-sub">Введите название города или используйте геолокацию</p>
+      </section>
+
+      <!-- Weather data (hidden until first search) -->
+      <div id="main-content" style="display:none">
+
+        <!-- Current weather card -->
+        <div id="current-weather" class="current-weather-card glass" aria-live="polite" aria-label="Текущая погода">
+          <!-- Populated by ui.js renderCurrentWeather() -->
+        </div>
+
+        <!-- Hourly forecast -->
+        <section id="hourly-forecast" aria-label="Почасовой прогноз">
+          <!-- Populated by ui.js renderHourlyForecast() -->
+        </section>
+
+        <!-- 5-day forecast -->
+        <section id="daily-forecast" aria-label="Прогноз на 5 дней">
+          <!-- Populated by ui.js renderDailyForecast() -->
+        </section>
+
+        <!-- AQI, Moon, Extras -->
+        <section id="extras" aria-label="Дополнительная информация">
+          <!-- Populated by ui.js renderExtras() -->
+        </section>
+
+        <!-- Map -->
+        <section id="map-container" aria-label="Карта местоположения">
+          <!-- Populated by ui.js renderMap() -->
+        </section>
+
+      </div><!-- /#main-content -->
+
+    </main><!-- /main -->
+  </div><!-- /.app-wrapper -->
+
+  <!-- ════════════════ SIDE PANELS ════════════════ -->
+
+  <!-- Favorites -->
+  <aside id="favorites-panel" class="side-panel" role="complementary" aria-label="Избранные города">
+    <div class="panel-title">⭐ Избранные города</div>
+    <div id="favorites-list">
+      <p class="empty-state">Нет сохранённых городов</p>
+    </div>
+  </aside>
+
+  <!-- History -->
+  <aside id="history-panel" class="side-panel" role="complementary" aria-label="История поиска">
+    <div class="panel-title">🕐 История поиска</div>
+    <div id="history-list">
+      <p class="empty-state">История пуста</p>
+    </div>
+    <button id="clear-history" class="btn" style="display:none; width:100%; justify-content:center">
+      🗑 Очистить историю
+    </button>
+  </aside>
+
+  <!-- ════════════════ SCRIPTS ════════════════ -->
+  <!--
+    Load order matters:
+    1. storage.js   — no dependencies
+    2. api.js       — no dependencies
+    3. ui.js        — depends on api.js (for WeatherAPI.iconUrl)
+    4. app.js       — depends on all above
+  -->
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
